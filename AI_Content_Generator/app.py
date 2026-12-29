@@ -24,7 +24,6 @@ st.set_page_config(
 )
 
 st.session_state.setdefault("generated_content", "")
-st.session_state.setdefault("ui_theme", "")
 
 
 def get_api_key() -> str:
@@ -46,94 +45,10 @@ Topic:
     return interaction.output_text or ""
 
 
-def current_theme() -> str:
-    stored = st.session_state.get("ui_theme")
-    if stored in {"light", "dark"}:
-        return stored
-    detected = st.context.theme.type
-    if detected in {"light", "dark"}:
-        return detected
-    return "dark"
-
-
-def request_theme_toggle() -> None:
-    next_theme = "light" if current_theme() == "dark" else "dark"
-    st.session_state.ui_theme = next_theme
-    st.session_state.apply_theme = next_theme
-
-
 def clear_topic() -> None:
     st.session_state.topic = ""
     st.session_state.generated_content = ""
 
-
-def apply_streamlit_theme(theme_name: str) -> None:
-    label = "Light" if theme_name == "light" else "Dark"
-    st.html(
-        f"""
-        <script>
-        (function () {{
-          const target = {label!r};
-          const findOption = () => Array.from(document.querySelectorAll('[role="menuitemradio"]')).find(
-            (item) => (item.textContent || "").includes(target)
-          );
-          const clickOption = () => {{
-            const option = findOption();
-            if (!option) return false;
-            option.click();
-            window.setTimeout(function () {{
-              document.dispatchEvent(new KeyboardEvent("keydown", {{ key: "Escape", bubbles: true }}));
-            }}, 40);
-            return true;
-          }};
-          if (clickOption()) return;
-          const menuButton = Array.from(document.querySelectorAll("button")).find(
-            (button) => (button.getAttribute("aria-label") || "").trim() === "Main menu"
-          );
-          if (!menuButton) return;
-          menuButton.click();
-          let attempts = 0;
-          const timer = window.setInterval(function () {{
-            attempts += 1;
-            if (clickOption() || attempts > 25) window.clearInterval(timer);
-          }}, 40);
-        }})();
-        </script>
-        """,
-        unsafe_allow_javascript=True,
-    )
-
-
-theme_now = current_theme()
-next_theme_label = "Light theme" if theme_now == "dark" else "Dark theme"
-next_theme_icon = ":material/light_mode:" if theme_now == "dark" else ":material/dark_mode:"
-
-with st.container(key="theme_toggle_bar"):
-    st.button(
-        next_theme_label,
-        key="theme_toggle",
-        icon=next_theme_icon,
-        help="Switch between light and dark theme",
-        on_click=request_theme_toggle,
-        size="small",
-    )
-
-st.html(
-    """
-    <style>
-    .st-key-theme_toggle_bar {
-      position: fixed;
-      top: 0.4rem;
-      right: 8.4rem;
-      z-index: 1000000;
-      width: auto;
-    }
-    </style>
-    """
-)
-
-if requested_theme := st.session_state.pop("apply_theme", ""):
-    apply_streamlit_theme(requested_theme)
 
 st.title("AI content generator")
 st.caption("Create platform-ready copy from a topic, format, and tone.")
