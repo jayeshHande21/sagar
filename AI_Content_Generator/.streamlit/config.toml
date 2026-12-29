@@ -1,0 +1,28 @@
+# Dual light/dark theme so the appearance toggle can switch modes.
+
+[theme]
+showWidgetBorder = true
+showSidebarBorder = false
+baseRadius = "8px"
+buttonRadius = "8px"
+font = "'Inter':https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+codeFont = "'JetBrains Mono':https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"
+baseFontSize = 15
+paddingTop = "1.25rem"
+paddingBottom = "2.5rem"
+
+[theme.light]
+primaryColor = "#18181B"
+backgroundColor = "#F7F7F8"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#18181B"
+linkColor = "#18181B"
+borderColor = "#E4E4E7"
+
+[theme.dark]
+primaryColor = "#71717A"
+backgroundColor = "#09090B"
+secondaryBackgroundColor = "#18181B"
+textColor = "#FAFAFA"
+linkColor = "#E4E4E7"
+borderColor = "#27272A"
