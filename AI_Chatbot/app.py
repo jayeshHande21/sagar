@@ -19,7 +19,17 @@ st.session_state.setdefault("answer", "")
 
 
 def get_api_key() -> str:
-    return os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY") or ""
+    for name in ("GEMINI_API_KEY", "GOOGLE_API_KEY"):
+        value = os.getenv(name)
+        if value:
+            return value
+        try:
+            value = st.secrets.get(name, "")
+        except Exception:
+            value = ""
+        if value:
+            return str(value)
+    return ""
 
 
 def ask_gemini(api_key: str, question: str) -> str:
@@ -54,7 +64,7 @@ if ask_clicked:
     if not question.strip():
         st.warning("Please enter a question.")
     elif not api_key:
-        st.error("Set GEMINI_API_KEY in the .env file.")
+        st.error("Set GEMINI_API_KEY in .env locally, or in Streamlit Cloud secrets.")
     else:
         try:
             with st.spinner("Thinking..."):

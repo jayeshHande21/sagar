@@ -27,7 +27,17 @@ st.session_state.setdefault("generated_content", "")
 
 
 def get_api_key() -> str:
-    return os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY") or ""
+    for name in ("GEMINI_API_KEY", "GOOGLE_API_KEY"):
+        value = os.getenv(name)
+        if value:
+            return value
+        try:
+            value = st.secrets.get(name, "")
+        except Exception:
+            value = ""
+        if value:
+            return str(value)
+    return ""
 
 
 def generate_content(api_key: str, topic: str, content_type: str, tone: str) -> str:
@@ -70,7 +80,7 @@ if generate_clicked:
     if not topic.strip():
         st.warning("Please enter a topic first.")
     elif not api_key:
-        st.error("Set GEMINI_API_KEY in the .env file.")
+        st.error("Set GEMINI_API_KEY in .env locally, or in Streamlit Cloud secrets.")
     else:
         try:
             with st.spinner("Generating content..."):
